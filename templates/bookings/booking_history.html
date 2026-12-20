@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h2 fw-bold mb-1"><i class="bi bi-ticket-perforated me-2 text-info"></i>My Booking History</h1>
+            <p class="mb-0 opacity-75">Track real-time confirmation statuses and manage your reservations.</p>
+        </div>
+        <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-coral btn-sm">
+            <i class="bi bi-calendar2-week me-1"></i>Open Itinerary Planner
+        </a>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="vh-card p-3 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">All Booking Types</option>
+                    {% for val, label in type_choices %}
+                        <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    {% for val, label in status_choices %}
+                        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-4">Filter</button>
+                <a href="{% url 'bookings:booking_history' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="vh-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Reference</th>
+                        <th>Type</th>
+                        <th>Reservation</th>
+                        <th>Dates</th>
+                        <th>Units</th>
+                        <th class="text-end">Total</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for b in bookings %}
+                    <tr>
+                        <td class="fw-bold">{{ b.reference_code }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ b.get_booking_type_display }}</span></td>
+                        <td>{{ b.item_title }}</td>
+                        <td>{{ b.date_summary }}</td>
+                        <td>{{ b.quantity_label }}</td>
+                        <td class="text-end fw-bold">₹{{ b.total_price|floatformat:0 }}</td>
+                        <td><span class="badge bg-{{ b.status_badge_class }}">{{ b.get_status_display }}</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'bookings:booking_detail' b.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">View</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            No bookings found. <a href="{% url 'core:flight_list' %}">Search flights</a>,
+                            <a href="{% url 'core:hotel_list' %}">hotels</a>, or
+                            <a href="{% url 'core:package_list' %}">packages</a> to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

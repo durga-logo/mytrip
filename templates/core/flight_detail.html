@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Flight {{ flight.flight_number }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'core:flight_list' %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Flights</a>
+        <h1 class="h2 fw-bold mt-2 mb-1">{{ flight.origin }} → {{ flight.destination }}</h1>
+        <p class="mb-0 opacity-75">{{ flight.airline.name }} • Flight {{ flight.flight_number }} • {{ flight.get_cabin_class_display }}</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="vh-card p-4 mb-4">
+                <div class="row text-center align-items-center g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="display-6 fw-bold">{{ flight.departure_time|date:"H:i" }}</div>
+                        <div class="fw-semibold">{{ flight.origin }} ({{ flight.origin_code|default:"—" }})</div>
+                        <div class="small text-muted">{{ flight.departure_time|date:"l, d M Y" }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="small text-muted fw-semibold">{{ flight.duration_display }}</div>
+                        <div class="vh-route-line my-2"></div>
+                        <span class="badge bg-light text-dark border">{{ flight.stops_label }}</span>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="display-6 fw-bold">{{ flight.arrival_time|date:"H:i" }}</div>
+                        <div class="fw-semibold">{{ flight.destination }} ({{ flight.destination_code|default:"—" }})</div>
+                        <div class="small text-muted">{{ flight.arrival_time|date:"l, d M Y" }}</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row g-3 small">
+                    <div class="col-sm-4">
+                        <div class="text-muted">Airline</div>
+                        <div class="fw-semibold">{{ flight.airline.name }} ({{ flight.airline.code }})</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Cabin Class</div>
+                        <div class="fw-semibold">{{ flight.get_cabin_class_display }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Baggage Allowance</div>
+                        <div class="fw-semibold">{{ flight.baggage_allowance }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted">Seat Availability</div>
+                        <div class="fw-semibold">{{ flight.available_seats }} / {{ flight.total_seats }} seats open</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if alternatives %}
+            <div class="vh-card p-4">
+                <h2 class="h6 fw-bold mb-3">Compare Other Flights on This Route</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Flight</th>
+                                <th>Airline</th>
+                                <th>Departure</th>
+                                <th>Duration</th>
+                                <th class="text-end">Price</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alt in alternatives %}
+                            <tr>
+                                <td class="fw-semibold">{{ alt.flight_number }}</td>
+                                <td>{{ alt.airline.name }}</td>
+                                <td>{{ alt.departure_time|date:"d M, H:i" }}</td>
+                                <td>{{ alt.duration_display }}</td>
+                                <td class="text-end fw-bold">₹{{ alt.price|floatformat:0 }}</td>
+                                <td class="text-end"><a href="{% url 'core:flight_detail' alt.pk %}" class="btn btn-sm btn-outline-primary py-0">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="vh-card p-4 mb-3">
+                <div class="small text-muted">Fare per passenger</div>
+                <div class="display-6 fw-bold text-primary mb-3">₹{{ flight.price|floatformat:0 }}</div>
+                {% if flight.available_seats > 0 %}
+                    <a href="{% url 'bookings:book_flight' flight.pk %}" class="btn btn-coral w-100 py-2 mb-2">
+                        <i class="bi bi-ticket-perforated me-1"></i>Proceed to Book Seat
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary w-100 py-2 mb-2" disabled>Sold Out</button>
+                {% endif %}
+                <div class="small text-muted text-center">Instant booking reference • Free cancellation option</div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="vh-card p-3">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-calendar2-plus text-info me-1"></i>Save to Itinerary</h3>
+                {% if user_itineraries %}
+                    <form method="post" action="{% url 'bookings:add_to_itinerary' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="flight_id" value="{{ flight.pk }}">
+                        <div class="mb-2">
+                            <select name="itinerary_id" class="form-select form-select-sm" required>
+                                {% for itin in user_itineraries %}
+                                    <option value="{{ itin.pk }}">{{ itin.title }} ({{ itin.destination }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="number" name="day_number" class="form-control form-control-sm" min="1" value="1" placeholder="Day number">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Add to Itinerary</button>
+                    </form>
+                {% else %}
+                    <p class="small text-muted mb-2">Create an itinerary first to organize flights day by day.</p>
+                    <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-outline-primary btn-sm w-100">Create Itinerary</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

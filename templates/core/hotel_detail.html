@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ hotel.name }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'core:hotel_list' %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Hotels</a>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <h1 class="h2 fw-bold mb-0">{{ hotel.name }}</h1>
+            <span class="badge bg-warning text-dark">
+                {% for s in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}
+            </span>
+        </div>
+        <p class="mb-0 opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ hotel.address }}</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="vh-banner vh-banner-{{ hotel.theme_key }} vh-banner-lg mb-4">
+                <span class="badge bg-light text-dark align-self-start position-relative" style="z-index:1;">{{ hotel.city }}</span>
+                <div class="position-relative" style="z-index:1;">
+                    <div class="h4 fw-bold mb-1">{{ hotel.name }}</div>
+                    <div class="opacity-75">{{ hotel.star_rating }}-Star Property • {{ hotel.available_rooms }} of {{ hotel.total_rooms }} rooms available</div>
+                </div>
+            </div>
+
+            <div class="vh-card p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">About This Stay</h2>
+                <p class="text-muted mb-3">{{ hotel.description }}</p>
+                <h3 class="h6 fw-bold mb-2">Amenities &amp; Highlights</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for am in hotel.amenity_list %}
+                        <span class="badge bg-light text-dark border px-3 py-2 fw-normal">
+                            <i class="bi bi-check2-circle text-success me-1"></i>{{ am }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if nearby %}
+            <div class="vh-card p-4">
+                <h2 class="h6 fw-bold mb-3">Compare Other Hotels in {{ hotel.city }}</h2>
+                <div class="row g-3">
+                    {% for n in nearby %}
+                    <div class="col-md-4">
+                        <div class="border rounded-3 p-3 h-100 d-flex flex-column">
+                            <div class="fw-semibold small">{{ n.name }}</div>
+                            <div class="text-warning small my-1">{% for s in n.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <span class="fw-bold small">₹{{ n.price_per_night|floatformat:0 }}/nt</span>
+                                <a href="{% url 'core:hotel_detail' n.pk %}" class="small text-decoration-none">Compare →</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="vh-card p-4 mb-3">
+                <div class="small text-muted">Nightly Rate</div>
+                <div class="display-6 fw-bold text-success mb-1">₹{{ hotel.price_per_night|floatformat:0 }}</div>
+                <div class="small text-muted mb-3">per room, per night</div>
+                {% if hotel.available_rooms > 0 %}
+                    <a href="{% url 'bookings:book_hotel' hotel.pk %}" class="btn btn-teal w-100 py-2 mb-2">
+                        <i class="bi bi-calendar-check me-1"></i>Book Room Now
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary w-100 py-2 mb-2" disabled>Currently Sold Out</button>
+                {% endif %}
+                <div class="small text-muted text-center">Automatic total calculation based on nights &amp; rooms</div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="vh-card p-3">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-calendar2-plus text-info me-1"></i>Save to Itinerary</h3>
+                {% if user_itineraries %}
+                    <form method="post" action="{% url 'bookings:add_to_itinerary' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="hotel_id" value="{{ hotel.pk }}">
+                        <div class="mb-2">
+                            <select name="itinerary_id" class="form-select form-select-sm" required>
+                                {% for itin in user_itineraries %}
+                                    <option value="{{ itin.pk }}">{{ itin.title }} ({{ itin.destination }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="number" name="day_number" class="form-control form-control-sm" min="1" value="1" placeholder="Check-in day">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Add to Itinerary</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-outline-primary btn-sm w-100">Create Itinerary</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

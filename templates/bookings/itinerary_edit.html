@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ itinerary.title }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'bookings:itinerary_detail' itinerary.pk %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Planner</a>
+        <h1 class="h2 fw-bold mt-2 mb-0">Edit Trip Details</h1>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="vh-card p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                        <a href="{% url 'bookings:itinerary_detail' itinerary.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

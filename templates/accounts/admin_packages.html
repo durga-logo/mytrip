@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Manage Packages — Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Manage Travel Packages</h1>
+            <p class="mb-0 opacity-75">Curate vacation and business packages with day-by-day plans.</p>
+        </div>
+        <a href="{% url 'accounts:admin_package_create' %}" class="btn btn-coral btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Package</a>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'partials/admin_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="vh-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Destination</th>
+                                <th>Category</th>
+                                <th>Duration</th>
+                                <th class="text-end">Price</th>
+                                <th>Slots</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in packages %}
+                            <tr>
+                                <td class="fw-bold">{{ p.title }}</td>
+                                <td>{{ p.destination }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ p.get_category_display }}</span></td>
+                                <td>{{ p.duration_label }}</td>
+                                <td class="text-end fw-semibold">₹{{ p.price_per_person|floatformat:0 }}</td>
+                                <td>{{ p.available_slots }}/{{ p.max_travelers }}</td>
+                                <td>
+                                    {% if p.is_active %}<span class="badge bg-success">Active</span>
+                                    {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{% url 'accounts:admin_package_edit' p.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
+                                        <form method="post" action="{% url 'accounts:admin_package_delete' p.pk %}" onsubmit="return confirm('Delete or deactivate {{ p.title }}?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Itinerary Planner — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-calendar2-week me-2 text-info"></i>Itinerary Planner</h1>
+        <p class="mb-0 opacity-75">Create trips and organize flights, hotels, packages, and daily activities in one timeline.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="vh-card p-4">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-plus-circle text-teal me-2"></i>New Trip Itinerary</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-coral w-100">Create Itinerary</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <h2 class="h5 fw-bold mb-3">Your Saved Itineraries ({{ itineraries|length }})</h2>
+            <div class="row g-3">
+                {% for itin in itineraries %}
+                <div class="col-md-6">
+                    <div class="vh-card vh-card-hover p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-info bg-opacity-10 text-primary">{{ itin.total_days }} day{% if itin.total_days != 1 %}s{% endif %}</span>
+                            <span class="small text-muted">{{ itin.items.count }} item(s)</span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-1">{{ itin.title }}</h3>
+                        <div class="small text-muted mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ itin.destination }}</div>
+                        <div class="small text-muted mb-3"><i class="bi bi-calendar3 me-1"></i>{{ itin.start_date|date:"d M Y" }} – {{ itin.end_date|date:"d M Y" }}</div>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between">
+                            <a href="{% url 'bookings:itinerary_detail' itin.pk %}" class="btn btn-primary btn-sm">Open Planner</a>
+                            <form method="post" action="{% url 'bookings:itinerary_delete' itin.pk %}" onsubmit="return confirm('Delete this itinerary?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="vh-card p-5 text-center">
+                        <i class="bi bi-map text-muted display-5 d-block mb-2"></i>
+                        <h3 class="h5 fw-bold">No itineraries yet</h3>
+                        <p class="small text-muted mb-0">Use the form on the left to start planning your first day-by-day trip.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

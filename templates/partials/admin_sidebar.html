@@ -1,0 +1,27 @@
+<div class="vh-card p-3 mb-4">
+    <div class="small text-uppercase text-muted fw-bold px-2 mb-2">Admin Navigation</div>
+    <nav class="nav flex-column vh-admin-nav gap-1">
+        <a class="nav-link {% if admin_tab == 'overview' %}active{% endif %}" href="{% url 'accounts:admin_dashboard' %}">
+            <i class="bi bi-speedometer2"></i>Overview
+        </a>
+        <a class="nav-link {% if admin_tab == 'bookings' %}active{% endif %}" href="{% url 'accounts:admin_bookings' %}">
+            <i class="bi bi-ticket-perforated"></i>Bookings
+        </a>
+        <a class="nav-link {% if admin_tab == 'users' %}active{% endif %}" href="{% url 'accounts:admin_users' %}">
+            <i class="bi bi-people"></i>Users
+        </a>
+        <a class="nav-link {% if admin_tab == 'flights' %}active{% endif %}" href="{% url 'accounts:admin_flights' %}">
+            <i class="bi bi-airplane"></i>Manage Flights
+        </a>
+        <a class="nav-link {% if admin_tab == 'hotels' %}active{% endif %}" href="{% url 'accounts:admin_hotels' %}">
+            <i class="bi bi-building"></i>Manage Hotels
+        </a>
+        <a class="nav-link {% if admin_tab == 'packages' %}active{% endif %}" href="{% url 'accounts:admin_packages' %}">
+            <i class="bi bi-luggage"></i>Manage Packages
+        </a>
+        <hr class="my-2">
+        <a class="nav-link text-muted" href="/admin/">
+            <i class="bi bi-database-gear"></i>Django Admin
+        </a>
+    </nav>
+</div>

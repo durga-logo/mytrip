@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Manage Bookings — Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1">Manage Bookings</h1>
+        <p class="mb-0 opacity-75">Confirm pending reservations or cancel bookings with automatic inventory restoration.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'partials/admin_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="vh-card p-3 mb-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Ref code or username...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="type" class="form-select form-select-sm">
+                            <option value="">All Types</option>
+                            {% for val, label in type_choices %}
+                                <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            {% for val, label in status_choices %}
+                                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="vh-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ref</th>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Item</th>
+                                <th>Dates</th>
+                                <th class="text-end">Total</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                            <tr>
+                                <td class="fw-bold"><a href="{% url 'bookings:booking_detail' b.pk %}" class="text-decoration-none">{{ b.reference_code }}</a></td>
+                                <td>{{ b.user.username }}</td>
+                                <td>{{ b.get_booking_type_display }}</td>
+                                <td>{{ b.item_title }}</td>
+                                <td>{{ b.date_summary }}</td>
+                                <td class="text-end fw-semibold">₹{{ b.total_price|floatformat:0 }}</td>
+                                <td><span class="badge bg-{{ b.status_badge_class }}">{{ b.get_status_display }}</span></td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        {% if b.status == 'PENDING' %}
+                                        <form method="post" action="{% url 'accounts:admin_booking_status' b.pk 'confirm' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm py-0 px-2">Confirm</button>
+                                        </form>
+                                        {% endif %}
+                                        {% if b.status != 'CANCELLED' %}
+                                        <form method="post" action="{% url 'accounts:admin_booking_status' b.pk 'cancel' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Cancel</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No bookings match your filters.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

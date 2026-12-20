@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% block title %}MY TRIP — Plan, Compare &amp; Book Flights, Hotels &amp; Packages{% endblock %}
+
+{% block content %}
+<section class="vh-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="vh-hero-badge mb-3">
+                    <i class="bi bi-stars text-warning"></i>All-in-One Travel &amp; Tourism Platform
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Plan your trip, compare prices, and book effortlessly.</h1>
+                <p class="lead opacity-75 mb-4">
+                    Whether it is a relaxing vacation or a busy work trip, compare live flights and hotels,
+                    explore curated travel packages, and organize every day inside one smart itinerary.
+                </p>
+                <div class="d-flex flex-wrap gap-3 small">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-airplane-engines text-info fs-5"></i>
+                        <span><strong>{{ stats.flight_count }}</strong> Active Flights</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-building-check text-warning fs-5"></i>
+                        <span><strong>{{ stats.hotel_count }}</strong> Curated Hotels</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-luggage-fill text-success fs-5"></i>
+                        <span><strong>{{ stats.package_count }}</strong> Travel Packages</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="vh-search-panel">
+                    <ul class="nav nav-tabs" id="heroSearchTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-flights" data-bs-toggle="tab" data-bs-target="#pane-flights" type="button" role="tab">
+                                <i class="bi bi-airplane me-1"></i>Flights
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-hotels" data-bs-toggle="tab" data-bs-target="#pane-hotels" type="button" role="tab">
+                                <i class="bi bi-building me-1"></i>Hotels
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-packages" data-bs-toggle="tab" data-bs-target="#pane-packages" type="button" role="tab">
+                                <i class="bi bi-luggage me-1"></i>Packages
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content p-4">
+                        <div class="tab-pane fade show active" id="pane-flights" role="tabpanel">
+                            <form method="get" action="{% url 'core:flight_list' %}">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Origin</label>
+                                        <input type="text" name="origin" class="form-control" placeholder="e.g. Delhi" list="home-origins">
+                                        <datalist id="home-origins">{% for c in origin_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Destination</label>
+                                        <input type="text" name="destination" class="form-control" placeholder="e.g. Goa" list="home-dests">
+                                        <datalist id="home-dests">{% for c in dest_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Departure Date</label>
+                                        <input type="date" name="departure_date" class="form-control">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Sort By</label>
+                                        <select name="sort" class="form-select">
+                                            <option value="price_asc">Lowest Price</option>
+                                            <option value="duration_asc">Shortest Duration</option>
+                                            <option value="departure_asc">Earliest Departure</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-coral w-100 py-2">
+                                            <i class="bi bi-search me-1"></i>Compare Flights
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade" id="pane-hotels" role="tabpanel">
+                            <form method="get" action="{% url 'core:hotel_list' %}">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">City</label>
+                                        <input type="text" name="city" class="form-control" placeholder="e.g. Jaipur" list="home-hotel-cities">
+                                        <datalist id="home-hotel-cities">{% for c in hotel_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Star Rating</label>
+                                        <select name="star_rating" class="form-select">
+                                            <option value="">Any Stars</option>
+                                            <option value="5">5 Stars</option>
+                                            <option value="4">4+ Stars</option>
+                                            <option value="3">3+ Stars</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Max Price / Night (₹)</label>
+                                        <input type="number" name="max_price" class="form-control" placeholder="e.g. 9000">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Sort By</label>
+                                        <select name="sort" class="form-select">
+                                            <option value="price_asc">Lowest Rate</option>
+                                            <option value="rating_desc">Highest Rating</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-teal w-100 py-2">
+                                            <i class="bi bi-search me-1"></i>Compare Hotels
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade" id="pane-packages" role="tabpanel">
+                            <form method="get" action="{% url 'core:package_list' %}">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Destination</label>
+                                        <input type="text" name="destination" class="form-control" placeholder="e.g. Goa, Dubai">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Trip Type</label>
+                                        <select name="category" class="form-select">
+                                            <option value="">All Categories</option>
+                                            <option value="VACATION">Vacation</option>
+                                            <option value="BUSINESS">Business</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Max Price / Person (₹)</label>
+                                        <input type="number" name="max_price" class="form-control" placeholder="e.g. 25000">
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary w-100 py-2">
+                                            <i class="bi bi-compass me-1"></i>Explore Packages
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lowest Flight Fares -->
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="text-uppercase small fw-bold text-info">Best Fares</span>
+            <h2 class="h3 fw-bold mb-0">Lowest-Priced Upcoming Flights</h2>
+        </div>
+        <a href="{% url 'core:flight_list' %}" class="btn btn-outline-primary btn-sm">
+            Compare All Flights <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        {% for f in deal_flights %}
+        <div class="col-md-6 col-lg-3">
+            <div class="vh-card vh-card-hover p-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary">{{ f.airline.code }}</span>
+                    <span class="small text-muted">{{ f.stops_label }}</span>
+                </div>
+                <div class="fw-bold fs-6">{{ f.origin }} → {{ f.destination }}</div>
+                <div class="small text-muted mb-3">{{ f.departure_time|date:"d M, H:i" }} • {{ f.duration_display }}</div>
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                    <span class="vh-price-tag fs-5">₹{{ f.price|floatformat:0 }}</span>
+                    <a href="{% url 'core:flight_detail' f.pk %}" class="btn btn-sm btn-outline-secondary">Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Packages -->
+<section class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="text-uppercase small fw-bold text-warning">Curated Experiences</span>
+            <h2 class="h3 fw-bold mb-0">Featured Travel Packages</h2>
+        </div>
+        <a href="{% url 'core:package_list' %}" class="btn btn-outline-primary btn-sm">
+            View All Packages <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        {% for pkg in featured_packages %}
+        <div class="col-md-4">
+            <div class="vh-card vh-card-hover h-100 d-flex flex-column">
+                <div class="vh-banner vh-banner-{{ pkg.theme_key }}">
+                    <div class="d-flex justify-content-between align-items-center position-relative" style="z-index:1;">
+                        <span class="badge bg-light text-dark">{{ pkg.get_category_display }}</span>
+                        <span class="small fw-semibold"><i class="bi bi-clock me-1"></i>{{ pkg.duration_label }}</span>
+                    </div>
+                    <div class="position-relative" style="z-index:1;">
+                        <div class="small opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ pkg.destination }}</div>
+                        <h3 class="h5 fw-bold mb-0">{{ pkg.title }}</h3>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <p class="small text-muted mb-3">{{ pkg.overview|truncatewords:20 }}</p>
+                    <ul class="list-unstyled small mb-3">
+                        {% for inc in pkg.inclusion_list|slice:":3" %}
+                            <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ inc }}</li>
+                        {% endfor %}
+                    </ul>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <div class="small text-muted">From</div>
+                            <div class="vh-price-tag fs-5">₹{{ pkg.price_per_person|floatformat:0 }}</div>
+                        </div>
+                        <a href="{% url 'core:package_detail' pkg.pk %}" class="btn btn-coral btn-sm">View Itinerary</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Top Hotels -->
+<section class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="text-uppercase small fw-bold text-success">Handpicked Stays</span>
+            <h2 class="h3 fw-bold mb-0">Top-Rated Hotels</h2>
+        </div>
+        <a href="{% url 'core:hotel_list' %}" class="btn btn-outline-primary btn-sm">
+            Compare All Hotels <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        {% for h in top_hotels %}
+        <div class="col-md-6 col-lg-3">
+            <div class="vh-card vh-card-hover h-100 d-flex flex-column">
+                <div class="vh-banner vh-banner-{{ h.theme_key }}" style="height:112px;">
+                    <div class="d-flex justify-content-between position-relative" style="z-index:1;">
+                        <span class="badge bg-warning text-dark">
+                            {% for s in h.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}
+                        </span>
+                        <span class="small fw-semibold">{{ h.city }}</span>
+                    </div>
+                    <h3 class="h6 fw-bold mb-0 position-relative" style="z-index:1;">{{ h.name }}</h3>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="small text-muted mb-3">{{ h.available_rooms }} rooms available</div>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                        <div>
+                            <span class="vh-price-tag fs-6">₹{{ h.price_per_night|floatformat:0 }}</span>
+                            <span class="small text-muted">/night</span>
+                        </div>
+                        <a href="{% url 'core:hotel_detail' h.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Advantages -->
+<section class="container pb-4">
+    <div class="vh-card p-4 p-md-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-4">
+                <h2 class="h4 fw-bold mb-2">Why Plan With MY TRIP?</h2>
+                <p class="text-muted small mb-0">
+                    Centralized travel records, instant price comparisons, and real-time updates between travelers and administrators.
+                </p>
+            </div>
+            <div class="col-lg-8">
+                <div class="row g-3 small">
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <span class="vh-kpi-icon bg-primary bg-opacity-10 text-primary flex-shrink-0"><i class="bi bi-lightning-charge-fill"></i></span>
+                            <div>
+                                <div class="fw-bold">Real-Time Status Sync</div>
+                                <div class="text-muted">Confirmations and cancellations reflect immediately for both users and admins.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <span class="vh-kpi-icon bg-success bg-opacity-10 text-success flex-shrink-0"><i class="bi bi-database-fill-check"></i></span>
+                            <div>
+                                <div class="fw-bold">Centralized Records</div>
+                                <div class="text-muted">Every flight, hotel, package, booking, and itinerary stored in one reliable database.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <span class="vh-kpi-icon bg-warning bg-opacity-10 text-warning flex-shrink-0"><i class="bi bi-piggy-bank-fill"></i></span>
+                            <div>
+                                <div class="fw-bold">Smart Price Comparison</div>
+                                <div class="text-muted">Sort flights by fare or duration and spot the cheapest options instantly.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <span class="vh-kpi-icon bg-info bg-opacity-10 text-info flex-shrink-0"><i class="bi bi-robot"></i></span>
+                            <div>
+                                <div class="fw-bold">24/7 Travel Assistant</div>
+                                <div class="text-muted">Use the floating chatbot to search deals, check bookings, and answer FAQs.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

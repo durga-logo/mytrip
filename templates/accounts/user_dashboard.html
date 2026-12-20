@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="mb-0 opacity-75">Track your reservations, real-time booking statuses, and upcoming itineraries.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'core:flight_list' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-airplane me-1"></i>Flights</a>
+            <a href="{% url 'core:hotel_list' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-building me-1"></i>Hotels</a>
+            <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-coral btn-sm"><i class="bi bi-calendar2-plus me-1"></i>Plan Trip</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="vh-kpi d-flex align-items-center gap-3">
+                <span class="vh-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-ticket-perforated"></i></span>
+                <div>
+                    <div class="small text-muted">Total Bookings</div>
+                    <div class="fs-4 fw-bold">{{ summary.total_bookings }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vh-kpi d-flex align-items-center gap-3">
+                <span class="vh-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></span>
+                <div>
+                    <div class="small text-muted">Confirmed</div>
+                    <div class="fs-4 fw-bold">{{ summary.confirmed_count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vh-kpi d-flex align-items-center gap-3">
+                <span class="vh-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></span>
+                <div>
+                    <div class="small text-muted">Pending</div>
+                    <div class="fs-4 fw-bold">{{ summary.pending_count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vh-kpi d-flex align-items-center gap-3">
+                <span class="vh-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-calendar2-week"></i></span>
+                <div>
+                    <div class="small text-muted">Itineraries</div>
+                    <div class="fs-4 fw-bold">{{ summary.itinerary_count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="vh-card overflow-hidden">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">Recent Bookings</h2>
+                    <a href="{% url 'bookings:booking_history' %}" class="small text-decoration-none">View All →</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ref</th>
+                                <th>Details</th>
+                                <th>Dates</th>
+                                <th class="text-end">Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr>
+                                <td><a href="{% url 'bookings:booking_detail' b.pk %}" class="fw-bold text-decoration-none">{{ b.reference_code }}</a></td>
+                                <td>{{ b.item_title }}</td>
+                                <td>{{ b.date_summary }}</td>
+                                <td class="text-end fw-semibold">₹{{ b.total_price|floatformat:0 }}</td>
+                                <td><span class="badge bg-{{ b.status_badge_class }}">{{ b.get_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No bookings yet. Start exploring flights, hotels, or packages!</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="vh-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">My Itineraries</h2>
+                    <a href="{% url 'bookings:itinerary_list' %}" class="small text-decoration-none">Manage →</a>
+                </div>
+                {% for itin in itineraries %}
+                <a href="{% url 'bookings:itinerary_detail' itin.pk %}" class="d-block text-decoration-none border rounded-3 p-3 mb-2 text-dark">
+                    <div class="fw-bold small">{{ itin.title }}</div>
+                    <div class="small text-muted">{{ itin.destination }} • {{ itin.start_date|date:"d M" }} – {{ itin.end_date|date:"d M Y" }}</div>
+                </a>
+                {% empty %}
+                <p class="small text-muted mb-2">No itineraries created yet.</p>
+                <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-outline-primary btn-sm w-100">Create First Itinerary</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

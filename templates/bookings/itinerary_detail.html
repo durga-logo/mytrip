@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{{ itinerary.title }} — Itinerary Planner{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'bookings:itinerary_list' %}" class="link-light text-decoration-none small no-print"><i class="bi bi-arrow-left me-1"></i>All Itineraries</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+            <div>
+                <h1 class="h2 fw-bold mb-1">{{ itinerary.title }}</h1>
+                <div class="opacity-75">
+                    <i class="bi bi-geo-alt-fill me-1"></i>{{ itinerary.destination }} •
+                    {{ itinerary.start_date|date:"d M Y" }} – {{ itinerary.end_date|date:"d M Y" }}
+                    ({{ itinerary.total_days }} day{% if itinerary.total_days != 1 %}s{% endif %})
+                </div>
+            </div>
+            <div class="d-flex gap-2 no-print">
+                <a href="{% url 'bookings:itinerary_edit' itinerary.pk %}" class="btn btn-outline-light btn-sm"><i class="bi bi-pencil me-1"></i>Edit Trip</a>
+                <button type="button" class="btn btn-light btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-4">
+    {% if itinerary.notes %}
+    <div class="vh-card p-3 mb-4 bg-light">
+        <strong class="small text-uppercase text-muted me-2">Trip Notes:</strong>
+        <span class="small">{{ itinerary.notes }}</span>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-3">
+                {% for day in days %}
+                <div class="vh-day-card">
+                    <div class="vh-day-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold text-primary">Day {{ day.number }}</span>
+                            <span class="text-muted small ms-2">{{ day.date|date:"l, d M Y" }}</span>
+                        </div>
+                        <span class="badge bg-white text-dark border">{{ day.items|length }} planned</span>
+                    </div>
+                    <div class="p-3">
+                        {% for item in day.items %}
+                        <div class="d-flex justify-content-between align-items-start gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                            <div class="d-flex gap-3">
+                                <span class="badge bg-{{ item.badge_color }} rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                                    <i class="bi {{ item.icon_class }}"></i>
+                                </span>
+                                <div>
+                                    <div class="fw-bold small">
+                                        {{ item.title }}
+                                        {% if item.start_time %}
+                                            <span class="badge bg-light text-dark border ms-1 fw-normal">{{ item.start_time|time:"H:i" }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if item.location %}
+                                        <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ item.location }}</div>
+                                    {% endif %}
+                                    {% if item.notes %}
+                                        <div class="small text-muted mt-1">{{ item.notes }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <form method="post" action="{% url 'bookings:itinerary_remove_item' itinerary.pk item.pk %}" class="no-print">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Remove">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% empty %}
+                        <div class="small text-muted py-2">No plans scheduled for Day {{ day.number }} yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4 no-print">
+            <div class="vh-card p-4 position-sticky" style="top: 84px;">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-plus-circle text-info me-2"></i>Add Plan Item</h2>
+                <form method="post" action="{% url 'bookings:itinerary_add_item' itinerary.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-2 mb-2">
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Day #</label>
+                            {{ item_form.day_number }}
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Type</label>
+                            {{ item_form.item_type }}
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Title</label>
+                        {{ item_form.title }}
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Location</label>
+                            {{ item_form.location }}
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Time</label>
+                            {{ item_form.start_time }}
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Link Booking (optional)</label>
+                        {{ item_form.booking }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Notes</label>
+                        {{ item_form.notes }}
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100">Add to Schedule</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

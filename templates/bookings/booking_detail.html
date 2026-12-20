@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Booking {{ booking.reference_code }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'bookings:booking_history' %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to My Bookings</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+            <div>
+                <h1 class="h2 fw-bold mb-0">Booking {{ booking.reference_code }}</h1>
+                <div class="opacity-75">{{ booking.get_booking_type_display }} • Created {{ booking.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+            <span class="badge fs-6 bg-{{ booking.status_badge_class }}">{{ booking.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="vh-card p-4">
+                <h2 class="h5 fw-bold mb-3">{{ booking.item_title }}</h2>
+                <div class="row g-3 small">
+                    <div class="col-sm-6">
+                        <div class="text-muted">Traveler</div>
+                        <div class="fw-semibold">{{ booking.user.get_full_name|default:booking.user.username }} ({{ booking.user.email }})</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Dates</div>
+                        <div class="fw-semibold">{{ booking.date_summary }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Quantity</div>
+                        <div class="fw-semibold">{{ booking.quantity_label }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Unit Price</div>
+                        <div class="fw-semibold">₹{{ booking.unit_price|floatformat:2 }}</div>
+                    </div>
+                    {% if booking.special_requests %}
+                    <div class="col-12">
+                        <div class="text-muted">Special Requests</div>
+                        <div class="fw-semibold">{{ booking.special_requests }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold fs-5">Total Amount</span>
+                    <span class="display-6 fw-bold text-primary">₹{{ booking.total_price|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <div class="vh-card p-4">
+                <h3 class="h6 fw-bold mb-3">Actions</h3>
+                <button type="button" class="btn btn-outline-secondary w-100 mb-2 no-print" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i>Print Receipt
+                </button>
+                {% if booking.status != 'CANCELLED' and booking.user == user %}
+                <form method="post" action="{% url 'bookings:cancel_booking' booking.pk %}" onsubmit="return confirm('Are you sure you want to cancel booking {{ booking.reference_code }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-x-circle me-1"></i>Cancel Booking
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            {% if booking.status != 'CANCELLED' and booking.user == user %}
+            <div class="vh-card p-4">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-calendar2-plus text-info me-1"></i>Add to Itinerary</h3>
+                {% if user_itineraries %}
+                    <form method="post" action="{% url 'bookings:add_to_itinerary' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="booking_id" value="{{ booking.pk }}">
+                        <div class="mb-2">
+                            <select name="itinerary_id" class="form-select form-select-sm" required>
+                                {% for itin in user_itineraries %}
+                                    <option value="{{ itin.pk }}">{{ itin.title }} ({{ itin.destination }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="number" name="day_number" class="form-control form-control-sm" min="1" value="1" placeholder="Day number">
+                        </div>
+                        <button type="submit" class="btn btn-teal btn-sm w-100">Attach to Trip Day</button>
+                    </form>
+                {% else %}
+                    <p class="small text-muted mb-2">Create a trip itinerary to slot this booking into your daily plan.</p>
+                    <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-outline-primary btn-sm w-100">Create Itinerary</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

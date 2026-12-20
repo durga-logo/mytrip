@@ -1,0 +1,43 @@
+<button id="vhChatFab" class="vh-chat-fab" type="button" aria-label="Open MY TRIP Travel Assistant" title="Chat with Travel Assistant">
+    <i class="bi bi-chat-dots-fill"></i>
+</button>
+
+<section id="vhChatPanel"
+         class="vh-chat-panel d-none"
+         data-endpoint="{% url 'chatbot:message_api' %}"
+         data-csrf="{{ csrf_token }}"
+         aria-label="MY TRIP Travel Assistant">
+    <div class="vh-chat-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <span class="bg-info bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center" style="width:34px;height:34px;">
+                <i class="bi bi-robot"></i>
+            </span>
+            <div>
+                <div class="fw-bold small mb-0">MY TRIP Assistant</div>
+                <div class="opacity-75" style="font-size:0.72rem;">Live catalog search &amp; travel FAQs</div>
+            </div>
+        </div>
+        <button id="vhChatClose" type="button" class="btn-close btn-close-white" aria-label="Close chatbot"></button>
+    </div>
+
+    <div id="vhChatMessages" class="vh-chat-messages">
+        <div class="vh-msg vh-msg-bot">
+            Hi! I can search live flights, hotels, and packages, check your bookings, or help you plan your itinerary.
+        </div>
+    </div>
+
+    <div class="border-top bg-white px-2 pt-2 pb-1">
+        <div id="vhChatChips" class="d-flex flex-wrap gap-1 mb-2">
+            <button type="button" class="vh-chip">Flights from Delhi to Goa</button>
+            <button type="button" class="vh-chip">Hotels in Jaipur</button>
+            <button type="button" class="vh-chip">Vacation packages</button>
+            <button type="button" class="vh-chip">How to cancel a booking?</button>
+        </div>
+        <form id="vhChatForm" class="d-flex gap-2 pb-2">
+            <input id="vhChatInput" type="text" class="form-control form-control-sm" placeholder="Ask about flights, hotels, FAQs..." maxlength="500" autocomplete="off">
+            <button type="submit" class="btn btn-sm btn-teal px-3" aria-label="Send message">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+</section>

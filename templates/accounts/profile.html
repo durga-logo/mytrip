@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Profile Settings — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-person-gear me-2 text-info"></i>Profile Settings</h1>
+        <p class="mb-0 opacity-75">Manage your personal details and travel preferences.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="vh-card p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Account Details</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Email</label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}<div class="text-danger small mt-1">{{ user_form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Travel Profile</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">Phone</label>
+                            {{ profile_form.phone }}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold">Preferred Departure City</label>
+                            {{ profile_form.preferred_city }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Bio / Preferences</label>
+                            {{ profile_form.bio }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-teal px-4">Save Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ package.title }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'core:package_list' %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Packages</a>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <h1 class="h2 fw-bold mb-0">{{ package.title }}</h1>
+            <span class="badge bg-warning text-dark">{{ package.get_category_display }}</span>
+        </div>
+        <p class="mb-0 opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ package.destination }} • {{ package.duration_label }}</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="vh-card p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">Package Overview</h2>
+                <p class="text-muted mb-3">{{ package.overview }}</p>
+                <h3 class="h6 fw-bold mb-2">What's Included</h3>
+                <div class="row g-2 small">
+                    {% for inc in package.inclusion_list %}
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span>{{ inc }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="vh-card p-4">
+                <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar2-week text-info me-2"></i>Day-by-Day Itinerary Breakdown</h2>
+                {% for day in package.days.all %}
+                <div class="vh-timeline-item">
+                    <div class="small text-uppercase fw-bold text-info">Day {{ day.day_number }}</div>
+                    <div class="fw-bold">{{ day.title }}</div>
+                    <p class="small text-muted mb-0">{{ day.activities }}</p>
+                </div>
+                {% empty %}
+                <p class="small text-muted mb-0">Detailed daily schedule will be shared upon confirmation.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="vh-card p-4 mb-3">
+                <div class="small text-muted">Starting from</div>
+                <div class="display-6 fw-bold text-primary mb-1">₹{{ package.price_per_person|floatformat:0 }}</div>
+                <div class="small text-muted mb-3">per traveler • {{ package.available_slots }} slots left</div>
+                {% if package.available_slots > 0 %}
+                    <a href="{% url 'bookings:book_package' package.pk %}" class="btn btn-coral w-100 py-2 mb-2">
+                        <i class="bi bi-bag-check me-1"></i>Book This Package
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary w-100 py-2 mb-2" disabled>Fully Booked</button>
+                {% endif %}
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="vh-card p-3">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-calendar2-plus text-info me-1"></i>Save to Itinerary</h3>
+                {% if user_itineraries %}
+                    <form method="post" action="{% url 'bookings:add_to_itinerary' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="package_id" value="{{ package.pk }}">
+                        <div class="mb-2">
+                            <select name="itinerary_id" class="form-select form-select-sm" required>
+                                {% for itin in user_itineraries %}
+                                    <option value="{{ itin.pk }}">{{ itin.title }} ({{ itin.destination }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="number" name="day_number" class="form-control form-control-sm" min="1" value="1">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Add to Itinerary</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'bookings:itinerary_list' %}" class="btn btn-outline-primary btn-sm w-100">Create Itinerary</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

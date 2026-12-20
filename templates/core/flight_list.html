@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Compare Flights — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-airplane-engines me-2 text-info"></i>Search &amp; Compare Flights</h1>
+        <p class="mb-0 opacity-75">Filter by origin, destination, date, or airline and sort by price to find your best fare.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <!-- Filter Panel -->
+    <div class="vh-card p-3 p-md-4 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Origin</label>
+                {{ form.origin }}
+                <datalist id="origin-cities">{% for c in origin_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Destination</label>
+                {{ form.destination }}
+                <datalist id="dest-cities">{% for c in dest_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Departure Date</label>
+                {{ form.departure_date }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Airline</label>
+                {{ form.airline }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Sort By</label>
+                {{ form.sort }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-coral w-100"><i class="bi bi-funnel me-1"></i>Apply</button>
+                <a href="{% url 'core:flight_list' %}" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+
+    {% if comparison_flights|length > 1 %}
+    <!-- Side-by-side Price Comparison Strip -->
+    <div class="vh-card p-3 mb-4 border-info border-opacity-50">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-line text-info me-2"></i>Quick Price Comparison (Lowest Fares in Current Results)</h2>
+            <span class="small text-muted">{{ total_results }} flights found</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Flight</th>
+                        <th>Airline</th>
+                        <th>Route</th>
+                        <th>Duration</th>
+                        <th>Stops</th>
+                        <th>Cabin</th>
+                        <th class="text-end">Price</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cf in comparison_flights %}
+                    <tr>
+                        <td class="fw-semibold">{{ cf.flight_number }}</td>
+                        <td>{{ cf.airline.name }}</td>
+                        <td>{{ cf.origin }} → {{ cf.destination }}</td>
+                        <td>{{ cf.duration_display }}</td>
+                        <td>{{ cf.stops_label }}</td>
+                        <td>{{ cf.get_cabin_class_display }}</td>
+                        <td class="text-end fw-bold text-primary">₹{{ cf.price|floatformat:0 }}</td>
+                        <td class="text-end"><a href="{% url 'core:flight_detail' cf.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Flight Results -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="small text-muted">Showing <strong>{{ page_obj.object_list|length }}</strong> of <strong>{{ total_results }}</strong> flight(s)</div>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+        {% for flight in page_obj %}
+        <div class="vh-card vh-card-hover p-3 p-md-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ flight.airline.code }}</span>
+                        <span class="fw-bold">{{ flight.airline.name }}</span>
+                    </div>
+                    <div class="small text-muted">{{ flight.flight_number }} • {{ flight.get_cabin_class_display }}</div>
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        {% if flight.id == cheapest_id %}
+                            <span class="badge bg-success"><i class="bi bi-tag-fill me-1"></i>Cheapest</span>
+                        {% endif %}
+                        {% if flight.id == fastest_id %}
+                            <span class="badge bg-info text-dark"><i class="bi bi-lightning-fill me-1"></i>Fastest</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center justify-content-between text-center">
+                        <div>
+                            <div class="fs-5 fw-bold">{{ flight.departure_time|date:"H:i" }}</div>
+                            <div class="small fw-semibold">{{ flight.origin_code|default:flight.origin }}</div>
+                            <div class="small text-muted">{{ flight.departure_time|date:"d M Y" }}</div>
+                        </div>
+                        <div class="flex-grow-1 px-3">
+                            <div class="small text-muted">{{ flight.duration_display }}</div>
+                            <div class="vh-route-line"></div>
+                            <div class="small text-muted">{{ flight.stops_label }}</div>
+                        </div>
+                        <div>
+                            <div class="fs-5 fw-bold">{{ flight.arrival_time|date:"H:i" }}</div>
+                            <div class="small fw-semibold">{{ flight.destination_code|default:flight.destination }}</div>
+                            <div class="small text-muted">{{ flight.arrival_time|date:"d M Y" }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end">
+                    <div class="vh-price-tag mb-1">₹{{ flight.price|floatformat:0 }}</div>
+                    <div class="small mb-2 {% if flight.available_seats <= 10 %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                        <i class="bi bi-person-check me-1"></i>{{ flight.available_seats }} seats available
+                    </div>
+                    <div class="d-flex justify-content-md-end gap-2">
+                        <a href="{% url 'core:flight_detail' flight.pk %}" class="btn btn-outline-secondary btn-sm">Details</a>
+                        {% if flight.available_seats > 0 %}
+                            <a href="{% url 'bookings:book_flight' flight.pk %}" class="btn btn-coral btn-sm">Book Seat</a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>Sold Out</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="vh-card p-5 text-center">
+            <i class="bi bi-airplane text-muted display-5 d-block mb-2"></i>
+            <h3 class="h5 fw-bold">No flights match your search</h3>
+            <p class="text-muted small mb-3">Try clearing one or more filters to view all available routes.</p>
+            <a href="{% url 'core:flight_list' %}" class="btn btn-outline-primary btn-sm">Show All Flights</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

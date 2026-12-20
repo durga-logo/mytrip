@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ hotel.name }} — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <a href="{% url 'core:hotel_detail' hotel.pk %}" class="link-light text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Hotel</a>
+        <h1 class="h2 fw-bold mt-2 mb-0">Book Your Stay at {{ hotel.name }}</h1>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vh-card p-4">
+                <h2 class="h5 fw-bold mb-3">Stay Details</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold">Check-in Date</label>
+                            {{ form.check_in_date }}
+                            {% if form.check_in_date.errors %}<div class="text-danger small mt-1">{{ form.check_in_date.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold">Check-out Date</label>
+                            {{ form.check_out_date }}
+                            {% if form.check_out_date.errors %}<div class="text-danger small mt-1">{{ form.check_out_date.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Rooms</label>
+                        {{ form.rooms }}
+                        {% if form.rooms.errors %}<div class="text-danger small mt-1">{{ form.rooms.errors.0 }}</div>{% endif %}
+                        <div class="form-text">{{ hotel.available_rooms }} room(s) open.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Special Requests (optional)</label>
+                        {{ form.special_requests }}
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100 py-2">
+                        <i class="bi bi-check2-circle me-1"></i>Confirm Room Reservation
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="vh-card p-4">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Price Breakdown</h2>
+                <div class="fw-bold fs-5">{{ hotel.name }}</div>
+                <div class="small text-muted mb-3">{{ hotel.city }} • {{ hotel.star_rating }}★ Property</div>
+                <hr>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>Nightly rate</span>
+                    <span>₹{{ hotel.price_per_night|floatformat:0 }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>Nights</span>
+                    <span id="nightCount">2</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>Rooms</span>
+                    <span id="roomCount">1</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Total Cost</span>
+                    <span class="vh-price-tag text-success" id="hotelTotal">₹0</span>
+                </div>
+                <div class="small text-muted mt-2">Final amount is verified automatically on the server.</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const rate = parseFloat("{{ hotel.price_per_night }}") || 0;
+    const ci = document.getElementById("id_check_in_date");
+    const co = document.getElementById("id_check_out_date");
+    const rooms = document.getElementById("id_rooms");
+    const nightEl = document.getElementById("nightCount");
+    const roomEl = document.getElementById("roomCount");
+    const totalEl = document.getElementById("hotelTotal");
+
+    function update() {
+        const d1 = ci.value ? new Date(ci.value) : null;
+        const d2 = co.value ? new Date(co.value) : null;
+        const r = Math.max(1, parseInt(rooms.value || "1", 10));
+        let nights = 0;
+        if (d1 && d2) {
+            nights = Math.max(0, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+        }
+        nightEl.textContent = nights;
+        roomEl.textContent = r;
+        totalEl.textContent = "₹" + Math.round(rate * nights * r).toLocaleString("en-IN");
+    }
+    [ci, co, rooms].forEach((el) => { if (el) el.addEventListener("change", update); });
+    if (rooms) rooms.addEventListener("input", update);
+    update();
+})();
+</script>
+{% endblock %}

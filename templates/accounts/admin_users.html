@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users — Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1">Registered Users</h1>
+        <p class="mb-0 opacity-75">View traveler and administrator accounts.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'partials/admin_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="vh-card p-3 mb-3">
+                <form method="get" class="d-flex gap-2">
+                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search username, email, or name...">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">Search</button>
+                </form>
+            </div>
+            <div class="vh-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Username</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Bookings</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td class="fw-bold">{{ u.username }}</td>
+                                <td>{{ u.get_full_name|default:"—" }}</td>
+                                <td>{{ u.email|default:"—" }}</td>
+                                <td>
+                                    {% if u.is_superuser %}
+                                        <span class="badge bg-danger">Superuser</span>
+                                    {% elif u.is_staff %}
+                                        <span class="badge bg-warning text-dark">Staff</span>
+                                    {% else %}
+                                        <span class="badge bg-info text-dark">User</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ u.booking_count }}</td>
+                                <td>{{ u.date_joined|date:"d M Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Travel Packages — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-luggage-fill me-2 text-warning"></i>Curated Travel Packages</h1>
+        <p class="mb-0 opacity-75">All-inclusive vacation and business packages with day-by-day itineraries and transparent pricing.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="vh-card p-3 p-md-4 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label small fw-semibold">Destination or Package</label>
+                {{ form.destination }}
+            </div>
+            <div class="col-6 col-md-6 col-lg-3">
+                <label class="form-label small fw-semibold">Category</label>
+                {{ form.category }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Max Price (₹)</label>
+                {{ form.max_price }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Sort By</label>
+                {{ form.sort }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-coral w-100">Filter</button>
+                <a href="{% url 'core:package_list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for pkg in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="vh-card vh-card-hover h-100 d-flex flex-column">
+                <div class="vh-banner vh-banner-{{ pkg.theme_key }}">
+                    <div class="d-flex justify-content-between position-relative" style="z-index:1;">
+                        <span class="badge {% if pkg.category == 'BUSINESS' %}bg-dark{% else %}bg-light text-dark{% endif %}">
+                            {{ pkg.get_category_display }}
+                        </span>
+                        <span class="small fw-semibold">{{ pkg.duration_label }}</span>
+                    </div>
+                    <div class="position-relative" style="z-index:1;">
+                        <div class="small opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ pkg.destination }}</div>
+                        <h3 class="h5 fw-bold mb-0">{{ pkg.title }}</h3>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <p class="small text-muted mb-3">{{ pkg.overview|truncatewords:22 }}</p>
+                    <ul class="list-unstyled small mb-3">
+                        {% for inc in pkg.inclusion_list|slice:":3" %}
+                            <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ inc }}</li>
+                        {% endfor %}
+                    </ul>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <div class="vh-price-tag fs-5">₹{{ pkg.price_per_person|floatformat:0 }}</div>
+                            <div class="small text-muted">per person • {{ pkg.available_slots }} slots</div>
+                        </div>
+                        <a href="{% url 'core:package_detail' pkg.pk %}" class="btn btn-coral btn-sm">View Plan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="vh-card p-5 text-center">
+                <i class="bi bi-luggage text-muted display-5 d-block mb-2"></i>
+                <h3 class="h5 fw-bold">No packages found</h3>
+                <a href="{% url 'core:package_list' %}" class="btn btn-outline-primary btn-sm mt-2">View All Packages</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

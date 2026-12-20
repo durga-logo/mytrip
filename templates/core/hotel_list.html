@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Compare Hotels — MY TRIP{% endblock %}
+
+{% block content %}
+<div class="vh-page-header">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-building-check me-2 text-warning"></i>Browse &amp; Compare Hotels</h1>
+        <p class="mb-0 opacity-75">Filter by city, nightly price range, and star rating to find the perfect stay.</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    <div class="vh-card p-3 p-md-4 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">City</label>
+                {{ form.city }}
+                <datalist id="hotel-cities">{% for c in hotel_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Min Price (₹)</label>
+                {{ form.min_price }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Max Price (₹)</label>
+                {{ form.max_price }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Star Rating</label>
+                {{ form.star_rating }}
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold">Sort By</label>
+                {{ form.sort }}
+            </div>
+            <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-teal w-100"><i class="bi bi-funnel me-1"></i>Apply</button>
+                <a href="{% url 'core:hotel_list' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-x-lg"></i></a>
+            </div>
+            {% if form.non_field_errors %}
+                <div class="col-12 text-danger small">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if comparison_hotels|length > 1 %}
+    <div class="vh-card p-3 mb-4 border-success border-opacity-50">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-line text-success me-2"></i>Nightly Rate Comparison</h2>
+            <span class="small text-muted">{{ total_results }} hotel(s) found</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hotel</th>
+                        <th>City</th>
+                        <th>Stars</th>
+                        <th>Rooms Open</th>
+                        <th class="text-end">Rate / Night</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ch in comparison_hotels %}
+                    <tr>
+                        <td class="fw-semibold">{{ ch.name }}</td>
+                        <td>{{ ch.city }}</td>
+                        <td class="text-warning">{% for s in ch.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}</td>
+                        <td>{{ ch.available_rooms }}</td>
+                        <td class="text-end fw-bold text-success">₹{{ ch.price_per_night|floatformat:0 }}</td>
+                        <td class="text-end"><a href="{% url 'core:hotel_detail' ch.pk %}" class="btn btn-outline-success btn-sm py-0 px-2">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for hotel in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="vh-card vh-card-hover h-100 d-flex flex-column">
+                <div class="vh-banner vh-banner-{{ hotel.theme_key }}">
+                    <div class="d-flex justify-content-between align-items-center position-relative" style="z-index:1;">
+                        <span class="badge bg-warning text-dark">
+                            {% for s in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}
+                        </span>
+                        <div class="d-flex gap-1">
+                            {% if hotel.id == lowest_rate_id %}<span class="badge bg-success">Lowest Rate</span>{% endif %}
+                            {% if hotel.id == best_value_id and hotel.id != lowest_rate_id %}<span class="badge bg-info text-dark">Best Value</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="position-relative" style="z-index:1;">
+                        <div class="small opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ hotel.city }}</div>
+                        <h3 class="h5 fw-bold mb-0">{{ hotel.name }}</h3>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <p class="small text-muted mb-2">{{ hotel.description|truncatewords:18 }}</p>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for am in hotel.amenity_list|slice:":4" %}
+                            <span class="badge bg-light text-dark border fw-normal">{{ am }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <div class="vh-price-tag fs-5">₹{{ hotel.price_per_night|floatformat:0 }}</div>
+                            <div class="small text-muted">per night • {{ hotel.available_rooms }} left</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'core:hotel_detail' hotel.pk %}" class="btn btn-outline-secondary btn-sm">Details</a>
+                            {% if hotel.available_rooms > 0 %}
+                                <a href="{% url 'bookings:book_hotel' hotel.pk %}" class="btn btn-teal btn-sm">Book</a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>Full</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="vh-card p-5 text-center">
+                <i class="bi bi-building text-muted display-5 d-block mb-2"></i>
+                <h3 class="h5 fw-bold">No hotels match your filters</h3>
+                <p class="text-muted small mb-3">Try expanding your price range or searching a different city.</p>
+                <a href="{% url 'core:hotel_list' %}" class="btn btn-outline-primary btn-sm">Show All Hotels</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}
